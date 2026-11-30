@@ -28,6 +28,7 @@ import {
   getCollectionVariantLabel,
   type DisplayModItem,
 } from "../lib/collections";
+import { formatModDisplayName } from "../lib/modName";
 import { api, buildMediaUrl } from "../lib/tauri";
 import type {
   AppConfig,
@@ -834,7 +835,7 @@ export function OverlayApp() {
 
                   <div className="space-y-1 p-2">
                     <div className="line-clamp-2 text-[11px] font-semibold leading-snug">
-                      {item.collection ? item.collection.name : item.name}
+                      {item.collection ? item.collection.name : formatModDisplayName(item.name)}
                     </div>
                     {renderVariantPicker(item)}
                   </div>
@@ -862,7 +863,9 @@ export function OverlayApp() {
                   }`}
                 >
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="truncate font-medium">{item.collection?.name ?? item.name}</div>
+                    <div className="truncate font-medium">
+                      {item.collection?.name ?? formatModDisplayName(item.name)}
+                    </div>
                     {renderVariantPicker(item)}
                   </div>
                   <button

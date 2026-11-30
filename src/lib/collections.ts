@@ -1,4 +1,5 @@
 import type { ModItem } from "../types/mod";
+import { formatModDisplayName } from "./modName";
 
 export interface CollectionVariant extends ModItem {
   collectionIdentity: string;
@@ -46,7 +47,7 @@ function stripVersion(value: string): { text: string; version: string } {
   const text = cleanText(value);
   if (!text) return { text: "", version: "" };
 
-  const compact = text.match(/^(.*?)(v\s*\d+(?:\.\d+){0,3}[a-z]?)$/i);
+  const compact = text.match(/^(.*?)(v\s*\d+(?:\.\d+){0,3}(?:fix|full|[a-z])?)$/i);
   if (compact && cleanText(compact[1])) {
     return {
       text: cleanText(compact[1]).replace(/[-_－–—\s]+$/, ""),
@@ -54,7 +55,7 @@ function stripVersion(value: string): { text: string; version: string } {
     };
   }
 
-  const separated = text.match(/^(.*?)[\s_\-－–—]+(\d+(?:\.\d+){1,3}[a-z]?)$/i);
+  const separated = text.match(/^(.*?)[\s_\-－–—]+(\d+(?:\.\d+){1,3}(?:fix|full|[a-z])?)$/i);
   if (separated && cleanText(separated[1])) {
     return {
       text: cleanText(separated[1]).replace(/[-_－–—\s]+$/, ""),
@@ -69,14 +70,14 @@ function normalizeVersionLabel(value: string): string {
   const text = cleanText(value);
   if (!text) return "";
   const collapsed = text.replace(/^v+/i, "v");
-  const m = collapsed.match(/^v?\s*(\d+(?:\.\d+){0,3}[a-z]?)$/i);
+  const m = collapsed.match(/^v?\s*(\d+(?:\.\d+){0,3}(?:fix|full|[a-z])?)$/i);
   if (m) return `V${m[1]}`;
   return text.replace(/^v/i, "V");
 }
 
 function parseVersionWeight(value: string) {
   const text = normalizeVersionLabel(value);
-  const m = text.match(/^V(\d+(?:\.\d+){0,3})([a-z]?)$/i);
+  const m = text.match(/^V(\d+(?:\.\d+){0,3})(fix|full|[a-z])?$/i);
   if (!m) return { parts: [0], suffix: "", hasVersion: false };
   const rawParts = m[1].split(".");
   const parts =
@@ -113,7 +114,7 @@ export function getCollectionVariantLabel(variant: {
 }
 
 function parseModCollection(mod: ModItem, characterName: string, aliases: string[]) {
-  const name = cleanText(mod.name);
+  const name = cleanText(formatModDisplayName(mod.name));
   if (!name) return null;
   const parts = splitNameParts(name);
   if (parts.length < 1) return null;
@@ -132,7 +133,7 @@ function parseModCollection(mod: ModItem, characterName: string, aliases: string
   for (const part of body.slice(1)) {
     const stripped = stripVersion(part);
     const explicitVer = normalizeVersionLabel(stripped.version || part);
-    const pureVer = /^v?\s*\d+(?:\.\d+){0,3}[a-z]?$/i.test(cleanText(part));
+    const pureVer = /^v?\s*\d+(?:\.\d+){0,3}(?:fix|full|[a-z])?$/i.test(cleanText(part));
     if (!version && (stripped.version || pureVer)) {
       version = explicitVer;
     }

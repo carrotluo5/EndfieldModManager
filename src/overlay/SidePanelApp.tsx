@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Modal } from "../components/ui/Modal";
+import { formatModDisplayName } from "../lib/modName";
 import { api, buildMediaUrl } from "../lib/tauri";
 import type { AppConfig, CharacterItem, ModDetails, OverlayStateSnapshot, RabbitFxModEntry } from "../types/mod";
 import { applyThemeToDocument, getOverlayPanelBg } from "./themeSync";
@@ -310,7 +311,7 @@ export function SidePanelApp() {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="break-all text-sm font-bold text-[var(--text-primary)]">
-                  {detailMod.name}
+                  {formatModDisplayName(detailMod.name)}
                 </div>
                 <div className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
                   分类：{detailMod.characterName}

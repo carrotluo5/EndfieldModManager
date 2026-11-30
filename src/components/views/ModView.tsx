@@ -58,6 +58,7 @@ import {
   getCollectionVariantLabel,
   type DisplayModItem,
 } from "../../lib/collections";
+import { formatModDisplayName } from "../../lib/modName";
 import { matchesSearch } from "../../lib/search";
 import { api, buildMediaUrl } from "../../lib/tauri";
 import { useAppStore } from "../../store/useAppStore";
@@ -269,14 +270,17 @@ function SortableModCard({
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 px-3.5 py-2.5">
         <div className="flex min-w-0 items-center justify-between gap-2">
           <div className="min-w-0">
-            <div title={item.collection?.name ?? item.name} className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--text-primary)]">
-              {item.collection?.name ?? item.name}
-            </div>
-            {listLayout && !item.collection && (
-              <div title={item.dirName} className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
-                {item.dirName}
-              </div>
-            )}
+            {(() => {
+              const displayTitle = item.collection?.name ?? formatModDisplayName(item.name);
+              return (
+                <div
+                  title={displayTitle}
+                  className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--text-primary)]"
+                >
+                  {displayTitle}
+                </div>
+              );
+            })()}
           </div>
           {!listLayout && toggle}
         </div>
@@ -552,7 +556,11 @@ export function ModView({ characterName, previewDropTarget }: ModViewProps) {
         if (!hasAll) return false;
       }
       if (q) {
-        const hitName = matchesSearch(m.name, [m.dirName, ...m.tags, m.notes], q);
+        const hitName = matchesSearch(
+          m.name,
+          [formatModDisplayName(m.name), m.dirName, ...m.tags, m.notes],
+          q
+        );
         if (!hitName) return false;
       }
       return true;
@@ -1204,9 +1212,10 @@ export function ModView({ characterName, previewDropTarget }: ModViewProps) {
                     aria-controls="mod-detail-panel"
                     aria-label="展开详情"
                     title="展开详情"
-                    className="glass-surface grid h-8 w-8 place-items-center rounded-full text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 text-xs font-semibold whitespace-nowrap text-[var(--accent)] transition-colors hover:bg-[var(--accent-fill)] hover:text-[var(--accent-contrast)]"
                   >
-                    <PanelRightOpen size={15} />
+                    <PanelRightOpen className="h-4 w-4" />
+                    <span>展开详情</span>
                   </button>
                 )}
               </div>
@@ -1416,19 +1425,7 @@ export function ModView({ characterName, previewDropTarget }: ModViewProps) {
           inert={!showDetail}
         >
           <div className="mod-detail-inner flex h-full">
-            <div className="relative flex w-6 shrink-0 flex-col items-center justify-center gap-1">
-              <button
-                type="button"
-                ref={collapseDetailRef}
-                onClick={() => changeDetailVisibility(false)}
-                aria-expanded={true}
-                aria-controls="mod-detail-panel"
-                aria-label="收起详情"
-                title="收起详情"
-                className="glass-surface grid h-8 w-5 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
-              >
-                <PanelRightClose size={13} />
-              </button>
+            <div className="relative flex w-6 shrink-0 flex-col items-center justify-center">
           <div
             role="separator"
             tabIndex={0}
@@ -1477,6 +1474,35 @@ export function ModView({ characterName, previewDropTarget }: ModViewProps) {
             aria-busy={detailsLoading}
             className="mod-detail-pane glass-surface flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-3xl"
           >
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 pt-3 pb-2.5 xl:px-5 xl:pt-4">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="text-sm font-semibold text-[var(--text-primary)]">Mod 详情</span>
+                {detailMod && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                      detailMod.enabled
+                        ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                        : "bg-[var(--bg-elevated)] text-[var(--text-muted)]"
+                    }`}
+                  >
+                    {detailMod.enabled ? "已启用" : "未启用"}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                ref={collapseDetailRef}
+                onClick={() => changeDetailVisibility(false)}
+                aria-expanded={true}
+                aria-controls="mod-detail-panel"
+                aria-label="收起详情"
+                title="收起详情"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold whitespace-nowrap text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+              >
+                <PanelRightClose className="h-4 w-4" />
+                <span>收起详情</span>
+              </button>
+            </div>
             {detailMod ? <>
             {/* Scrollable Body */}
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3.5 xl:space-y-5 xl:p-5">
@@ -1531,7 +1557,7 @@ export function ModView({ characterName, previewDropTarget }: ModViewProps) {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-1 items-start gap-1.5">
                   <h2 className="text-xl leading-tight font-bold text-[var(--text-primary)] [overflow-wrap:anywhere] xl:text-2xl">
-                    {detailMod.name}
+                    {formatModDisplayName(detailMod.name)}
                   </h2>
                   <button
                     type="button"
@@ -1945,7 +1971,7 @@ export function ModView({ characterName, previewDropTarget }: ModViewProps) {
       <LightboxModal
         open={lightboxOpen}
         src={detailPreviewUrl}
-        title={detailMod?.name}
+        title={detailMod ? formatModDisplayName(detailMod.name) : undefined}
         onClose={() => setLightboxOpen(false)}
       />
 

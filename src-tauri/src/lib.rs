@@ -2283,4 +2283,25 @@ hash = 1234ABCD
 
         let _ = fs::remove_dir_all(root);
     }
+
+    #[test]
+    fn test_operator_xiao_ke_roster_and_matching() {
+        assert!(characters::default_character_names().iter().any(|n| n == "小刻"));
+        assert_eq!(
+            characters::resolve_legacy_english_category("Kay"),
+            Some("小刻".to_string())
+        );
+        assert_eq!(
+            characters::resolve_legacy_english_category("Ceobe"),
+            Some("小刻".to_string())
+        );
+        assert_eq!(
+            characters::match_character_from_text("Ceobe_Summer_v1.0", &[]).map(|(z, _)| z),
+            Some("小刻".to_string())
+        );
+        assert_eq!(
+            characters::match_character_from_text("小刻-泳装v1.0", &[]).map(|(z, _)| z),
+            Some("小刻".to_string())
+        );
+    }
 }

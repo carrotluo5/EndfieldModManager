@@ -18,6 +18,7 @@ import {
   Undo2,
   Upload,
 } from "lucide-react";
+import { formatModDisplayName } from "../../lib/modName";
 import { matchesSearch } from "../../lib/search";
 import { api } from "../../lib/tauri";
 import { useAppStore } from "../../store/useAppStore";
@@ -296,7 +297,9 @@ export function PresetView() {
         const charHit = matchesSearch(cat.characterName, [], q);
         const matchingMods = charHit
           ? cat.mods
-          : cat.mods.filter((m) => matchesSearch(m.name, [cat.characterName], q));
+          : cat.mods.filter((m) =>
+              matchesSearch(m.name, [cat.characterName, formatModDisplayName(m.name)], q)
+            );
         return { ...cat, mods: matchingMods };
       })
       .filter((cat) => cat.mods.length > 0);
@@ -563,7 +566,7 @@ export function PresetView() {
                                       }`}
                                       title={isMissing ? "磁盘上找不到该 Mod（已删除或改名）" : undefined}
                                     >
-                                      {entry.modName}
+                                      {formatModDisplayName(entry.modName)}
                                       {isMissing ? "（已缺失）" : ""}
                                     </span>
                                   );
@@ -707,7 +710,7 @@ export function PresetView() {
                       }
                       className="rounded-lg border border-[var(--danger)]/40 bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--danger)] hover:line-through"
                     >
-                      {entry.characterName} / {entry.modName} ×
+                      {entry.characterName} / {formatModDisplayName(entry.modName)} ×
                     </button>
                   );
                 })}
@@ -803,7 +806,7 @@ export function PresetView() {
                               }}
                               className="h-3.5 w-3.5 shrink-0 accent-[var(--accent)]"
                             />
-                            <span className="truncate font-medium">{m.name}</span>
+                            <span className="truncate font-medium">{formatModDisplayName(m.name)}</span>
                           </span>
                           <span className="flex shrink-0 items-center gap-1">
                             {m.isRabbitFx && (
