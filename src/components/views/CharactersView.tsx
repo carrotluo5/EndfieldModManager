@@ -33,6 +33,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
+import { resolveCharacterCoverUrl } from "../../lib/builtinCovers";
 import { matchesSearch } from "../../lib/search";
 import { api, buildMediaUrl } from "../../lib/tauri";
 import { useAppStore } from "../../store/useAppStore";
@@ -94,7 +95,7 @@ function SortableCharacterCard({
     zIndex: isDragging ? 30 : undefined,
   };
 
-  const coverUrl = buildMediaUrl(item.coverPath, item.coverMtime);
+  const coverUrl = resolveCharacterCoverUrl(item);
 
   return (
     <div
@@ -889,7 +890,7 @@ export function CharactersView({ coverDropTarget, droppedCover, clearDroppedCove
         title={`更换封面：${coverTarget?.name ?? ""}`}
         aspect={303 / 386}
         initialImageUrl={
-          coverSource ?? (coverTarget ? buildMediaUrl(coverTarget.coverPath, coverTarget.coverMtime) : null)
+          coverSource ?? (coverTarget ? resolveCharacterCoverUrl(coverTarget) : null)
         }
         onClose={() => {
           setCoverTarget(null);

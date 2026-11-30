@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ImagePlus, Layers, Pencil, Plus, Shirt, Trash2 } from "lucide-react";
+import { getBuiltinCharacterCoverUrl } from "../../lib/builtinCovers";
 import { api, buildMediaUrl } from "../../lib/tauri";
 import { useAppStore } from "../../store/useAppStore";
 import type { AppearanceSection } from "../../types/mod";
@@ -176,7 +177,9 @@ export function AppearanceSectionBar({
 
         {sections.map((sec) => {
           const active = selectedSectionId === sec.id;
-          const coverUrl = buildMediaUrl(sec.coverPath, sec.coverMtime);
+          const coverUrl =
+            buildMediaUrl(sec.coverPath, sec.coverMtime) ??
+            (sec.isBase ? getBuiltinCharacterCoverUrl(characterName) : null);
           return (
             <button
               key={sec.id}

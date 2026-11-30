@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Modal } from "../components/ui/Modal";
+import { resolveCharacterCoverUrl } from "../lib/builtinCovers";
 import { formatModDisplayName } from "../lib/modName";
 import { api, buildMediaUrl } from "../lib/tauri";
 import type { AppConfig, CharacterItem, ModDetails, OverlayStateSnapshot, RabbitFxModEntry } from "../types/mod";
@@ -256,7 +257,7 @@ export function SidePanelApp() {
             {characters
               .filter((c) => c.modCount > 0 || c.pinned)
               .map((c) => {
-                const cov = buildMediaUrl(c.coverPath, c.coverMtime);
+                const cov = resolveCharacterCoverUrl(c);
                 const selected = overlayState?.selectedCharacter === c.name;
                 return (
                   <button

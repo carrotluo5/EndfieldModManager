@@ -73,6 +73,7 @@
     "ceobe": { "displayName": "小刻", "canonicalEnName": "Kay" },
     "cerube": { "displayName": "小刻", "canonicalEnName": "Kay" },
     "刻俄柏": { "displayName": "小刻", "canonicalEnName": "Kay" },
+    "刻露彼": { "displayName": "小刻", "canonicalEnName": "Kay" },
     "openworld": { "displayName": "大世界", "canonicalEnName": "OpenWorld" },
     "open world": { "displayName": "大世界", "canonicalEnName": "OpenWorld" },
     "function": { "displayName": "功能", "canonicalEnName": "Function" },
@@ -115,7 +116,7 @@
       { "zh": "梨诺", "en": "Liino", "jasmName": "Liino", "aliases": ["リーノ"] },
       { "zh": "祀", "en": "Si", "jasmName": "Si", "aliases": ["jsspsi"] },
       { "zh": "提弗洛斯", "en": "Typhoea", "jasmName": "Typhoea", "aliases": ["Typhoeus"] },
-      { "zh": "小刻", "en": "Kay", "jasmName": "Kay", "aliases": ["Ceobe", "Cerube", "刻俄柏", "ケオベ"] }
+      { "zh": "小刻", "en": "Kay", "jasmName": "Kay", "aliases": ["Ceobe", "Cerube", "刻俄柏", "刻露彼", "ケオベ"] }
     ]
   }
 }
