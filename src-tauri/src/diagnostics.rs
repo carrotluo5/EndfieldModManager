@@ -8,6 +8,7 @@ use crate::persist_bridge;
 use crate::win_input::get_game_runtime_status;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 use walkdir::WalkDir;
 
@@ -567,11 +568,14 @@ pub fn update_xxmi_or_efmi_package(
     }
     fs::create_dir_all(&target_root).map_err(|e| format!("创建目标目录失败：{e}"))?;
 
+    static NEXT_PKG_TEMP_ID: AtomicU64 = AtomicU64::new(0);
+    let seq = NEXT_PKG_TEMP_ID.fetch_add(1, Ordering::Relaxed);
+    let pid = std::process::id();
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let temp_root = std::env::temp_dir().join(format!("efmm_pkg_{nanos}"));
+    let temp_root = std::env::temp_dir().join(format!("efmm_pkg_{nanos}_{pid}_{seq}"));
 
     let payload_root = if src.is_file() {
         let extract_dir = temp_root.join("extracted");
@@ -644,8 +648,11 @@ mod package_update_tests {
     use std::io::Write;
 
     fn test_root() -> PathBuf {
+        static NEXT_TEST_ROOT_ID: AtomicU64 = AtomicU64::new(0);
+        let seq = NEXT_TEST_ROOT_ID.fetch_add(1, Ordering::Relaxed);
+        let pid = std::process::id();
         let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        std::env::temp_dir().join(format!("efmm_package_update_test_{unique}"))
+        std::env::temp_dir().join(format!("efmm_package_update_test_{unique}_{pid}_{seq}"))
     }
 
     #[test]

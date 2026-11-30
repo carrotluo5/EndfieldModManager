@@ -1434,11 +1434,15 @@ mod tests {
     use std::path::PathBuf;
 
     fn make_temp_dir(label: &str) -> PathBuf {
+        static NEXT_LIB_TEST_DIR_ID: std::sync::atomic::AtomicU64 =
+            std::sync::atomic::AtomicU64::new(0);
+        let seq = NEXT_LIB_TEST_DIR_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let pid = std::process::id();
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir = std::env::temp_dir().join(format!("efmm_test_{label}_{nanos}"));
+        let dir = std::env::temp_dir().join(format!("efmm_test_{label}_{nanos}_{pid}_{seq}"));
         fs::create_dir_all(&dir).unwrap();
         dir
     }

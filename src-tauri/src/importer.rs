@@ -583,12 +583,15 @@ pub fn analyze_import_sources(
     let mods_root = Path::new(&cfg.mods_path);
     let existing_chars = list_existing_chars(mods_root);
 
+    static NEXT_IMPORT_SESSION_ID: AtomicU64 = AtomicU64::new(0);
+    let seq = NEXT_IMPORT_SESSION_ID.fetch_add(1, Ordering::Relaxed);
+    let pid = std::process::id();
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let session_id = format!("imp_{nanos}");
-    let session_tmp = std::env::temp_dir().join(format!("efmm_import_{nanos}"));
+    let session_id = format!("imp_{nanos}_{pid}_{seq}");
+    let session_tmp = std::env::temp_dir().join(format!("efmm_import_{nanos}_{pid}_{seq}"));
     fs::create_dir_all(&session_tmp).map_err(|e| format!("创建临时导入目录失败：{e}"))?;
 
     let mut staged_by_item_id = HashMap::new();
@@ -1103,8 +1106,11 @@ mod tests {
     use super::*;
 
     fn temp_dir(label: &str) -> PathBuf {
+        static NEXT_TEST_DIR_ID: AtomicU64 = AtomicU64::new(0);
+        let seq = NEXT_TEST_DIR_ID.fetch_add(1, Ordering::Relaxed);
+        let pid = std::process::id();
         let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let path = std::env::temp_dir().join(format!("efmm_import_test_{label}_{nanos}"));
+        let path = std::env::temp_dir().join(format!("efmm_import_test_{label}_{nanos}_{pid}_{seq}"));
         fs::create_dir(&path).unwrap();
         path
     }
@@ -1286,6 +1292,7 @@ mod tests {
             }],
         )
         .unwrap();
+        assert_eq!(summary.installed_count, 1, "{:?}", summary.results);
         assert_eq!(summary.results[0].mod_name, "自定义名称");
         assert!(mods_path.join("佩丽卡/DISABLED_自定义名称/mod.ini").is_file());
         fs::remove_dir_all(root).unwrap();
@@ -1332,6 +1339,49 @@ mod tests {
         assert!(error.contains("Mods 目录已变更"), "{error}");
         assert!(fs::read_dir(&original_mods).unwrap().next().is_none());
         assert!(fs::read_dir(&current_mods).unwrap().next().is_none());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn concurrent_import_sessions_use_distinct_temp_roots() {
+        let root = temp_dir("concurrent-sessions");
+        let zip_a = root.join("ModA.zip");
+        let zip_b = root.join("ModB.zip");
+        for (path, inner) in [(&zip_a, "ModA/mod.ini"), (&zip_b, "ModB/mod.ini")] {
+            let mut zip = zip::ZipWriter::new(File::create(path).unwrap());
+            zip.start_file(inner, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(b"[Constants]").unwrap();
+            zip.finish().unwrap();
+        }
+
+        let cfg = AppConfig::default();
+        let store_a = ImportSessionStore::default();
+        let store_b = ImportSessionStore::default();
+        let analysis_a = analyze_import_sources(
+            &cfg,
+            &store_a,
+            vec![zip_a.to_string_lossy().into_owned()],
+            Some("佩丽卡".to_string()),
+        )
+        .unwrap();
+        let analysis_b = analyze_import_sources(
+            &cfg,
+            &store_b,
+            vec![zip_b.to_string_lossy().into_owned()],
+            Some("佩丽卡".to_string()),
+        )
+        .unwrap();
+
+        assert_ne!(analysis_a.session_id, analysis_b.session_id);
+        let staged_a = PathBuf::from(&analysis_a.items[0].staged_path);
+        assert!(staged_a.join("mod.ini").is_file());
+
+        store_b.cleanup_session(&analysis_b.session_id);
+        assert!(staged_a.exists());
+        assert!(staged_a.join("mod.ini").is_file());
+
+        store_a.cleanup_session(&analysis_a.session_id);
         fs::remove_dir_all(root).unwrap();
     }
 }

@@ -48,11 +48,15 @@ pub fn rename_dir_with_retry(src: &Path, dst: &Path) -> Result<(), String> {
         };
     if same_parent_case_only {
         let parent = src.parent().ok_or_else(|| "无效路径".to_string())?;
+        static NEXT_CASE_RENAME_ID: std::sync::atomic::AtomicU64 =
+            std::sync::atomic::AtomicU64::new(0);
+        let seq = NEXT_CASE_RENAME_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let pid = std::process::id();
         let ts = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
-        let temp = parent.join(format!(".efmm_case_tmp_{ts}"));
+        let temp = parent.join(format!(".efmm_case_tmp_{ts}_{pid}_{seq}"));
         rename_dir_with_retry_inner(src, &temp)?;
         if let Err(err) = rename_dir_with_retry_inner(&temp, dst) {
             let _ = rename_dir_with_retry_inner(&temp, src);
